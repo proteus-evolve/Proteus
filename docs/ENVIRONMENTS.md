@@ -119,6 +119,27 @@ validation. Their defaults also run containers as the host uid/gid so bind-mount
 remain editable and snapshot-cleanable on Linux. A custom adapter may define a different
 image contract.
 
+### Running on Floo instead of local Docker
+
+`FlooSandbox` implements the same `Sandbox` protocol on [Floo](https://getfloo.com),
+which runs isolated micro-VM sandboxes through its API, so an episode needs no local
+Docker daemon. The run root (or each mount) is uploaded, unpacked at the container path
+`DockerSandbox` would bind-mount, and downloaded back afterwards; read-only mounts are
+not retrieved. `SandboxConfig` carries over: `network="none"` blocks egress, `image` is
+a registry reference, and `cpus` / `mem_limit` / `env_passthrough` mean what they mean
+for Docker. Install the SDK and set a key, then swap the backend:
+
+```bash
+pip install floo-sandbox
+export FLOO_API_KEY=...   # FLOO_KEY is also accepted
+```
+
+```python
+from proteus.sandbox import FlooSandbox, SandboxConfig
+
+harness = DshHarness(sandbox=FlooSandbox(env), phase_timeout_s=1200)
+```
+
 ## Bounding an episode
 
 The episode budget and wall-clock backstop are independent:
